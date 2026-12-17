@@ -5,18 +5,21 @@ jobs:
     runs-on: macos-latest
     steps:
       - uses: actions/checkout@v4
-      - name: Setup Theos
+
+      - name: Compile Dylib
         run: |
-          git clone --recursive https://github.com $HOME/theos
-          curl -LO https://github.com
-          unzip master.zip
-          mv sdks-master/*.sdk $HOME/theos/sdks/
-      - name: Compile
-        env:
-          THEOS: /Users/runner/theos
-        run: make package
+          mkdir -p build
+          clang -arch arm64 \
+            -isysroot $(xcrun --sdk iphoneos --show-sdk-path) \
+            -mios-version-min=14.0 \
+            -framework Foundation \
+            -framework UIKit \
+            -dynamiclib TelegramGate.m \
+            -o build/TelegramGate.dylib
+
       - name: Upload Dylib
         uses: actions/upload-artifact@v4
         with:
           name: TelegramGate-dylib
-          path: .theos/obj/debug/TelegramGate.dylib
+          path: build/TelegramGate.dylib
+          if-no-files-found: error
