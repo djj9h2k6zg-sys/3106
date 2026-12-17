@@ -1,0 +1,22 @@
+name: Build Dylib
+on: [push]
+jobs:
+  build:
+    runs-on: macos-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Setup Theos
+        run: |
+          git clone --recursive https://github.com $HOME/theos
+          curl -LO https://github.com
+          unzip master.zip
+          mv sdks-master/*.sdk $HOME/theos/sdks/
+      - name: Compile
+        env:
+          THEOS: /Users/runner/theos
+        run: make package
+      - name: Upload Dylib
+        uses: actions/upload-artifact@v4
+        with:
+          name: TelegramGate-dylib
+          path: .theos/obj/debug/TelegramGate.dylib
